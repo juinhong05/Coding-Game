@@ -57,23 +57,30 @@ object RetrofitInstance {
     @Volatile private var sessionToken: String? = null
 
     fun initialize(context: Context) {
-        sessionToken = context.getSharedPreferences("synapse_session", Context.MODE_PRIVATE).getString("token", null)
+        val storage = SessionStorage(context)
+        sessionToken = try {
+            storage.load()
+        } catch (_: Exception) {
+            storage.clear()
+            null
+        }
     }
 
     fun hasSession(): Boolean = !sessionToken.isNullOrBlank()
 
     fun saveSession(context: Context, user: User) {
         val token = user.token ?: throw IllegalStateException("The server did not create a secure session")
+        SessionStorage(context).save(token)
         sessionToken = token
-        context.getSharedPreferences("synapse_session", Context.MODE_PRIVATE).edit().putString("token", token).apply()
     }
 
     fun clearSession(context: Context) {
         sessionToken = null
-        context.getSharedPreferences("synapse_session", Context.MODE_PRIVATE).edit().remove("token").apply()
+        SessionStorage(context).clear()
     }
 
     private val client = OkHttpClient.Builder()
+        .followRedirects(false)
         .addInterceptor { chain ->
             val token = sessionToken
             val request = chain.request().newBuilder().apply {

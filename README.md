@@ -70,6 +70,8 @@ The Android **Games** tab loads the same unlocked Python and C++ mini games as t
 
 After the security update, older installed Android builds cannot send authenticated requests. Rebuild and reinstall the Android app. Existing account owners should sign in again. Existing guest profiles can be recovered on the original device using its displayed sync code; the app retains the old profile ID for that recovery. Keep the new 16-character code private because it grants access to that profile when linking devices.
 
+Android encrypts saved session tokens with a key held in Android Keystore and migrates older tokens on first launch. The app uses HTTPS, rejects API redirects, and excludes its preferences from backups and device transfers. Update the app in place to migrate the current session. When switching devices, sign in or link the profile with its sync code.
+
 ---
 
 ## ☁️ Production Deployment Configuration
@@ -87,7 +89,7 @@ After the security update, older installed Android builds cannot send authentica
 * Production refuses to start without Supabase, or if its configured key is public or the database is unavailable. Local development without Supabase uses `database.json`.
 * Deploy the **backend** after every backend change. A Vercel web deployment alone does not update the Render API. After deployment, `https://YOUR-RENDER-BACKEND-URL.onrender.com/api/version` should return `apiVersion: 3` and `miniGamesFormat: "code-writing"`.
 * Level completion is only shown as successful after the API confirms it was saved. The API awards points only for a newly completed level or mini-game, so repeat submissions cannot raise the score.
-* The API returns a signed session token on guest registration, account registration, login, password reset, and device link. Web stores it in local storage; Android stores it in private app preferences. Private endpoints require `Authorization: Bearer <token>` and reject requests for another user ID. Auth attempts and sync code guesses are limited per IP, and passwords are stored with salted scrypt hashes. Existing SHA-256 password hashes are upgraded at the next successful login.
+* The API returns a signed session token on guest registration, account registration, login, password reset, and device link. It validates the token format, signature, expiry, and profile credentials. The web client stores the token in local storage. Android encrypts it before saving it to private preferences. Private endpoints require `Authorization: Bearer <token>` and reject requests for another user ID. Auth attempts and sync code guesses are limited per IP, and passwords are stored with salted scrypt hashes. Existing SHA-256 password hashes are upgraded at the next successful login.
 
 #### Supabase Database Table Setup (Run in Supabase SQL Editor):
 ```sql
@@ -125,3 +127,4 @@ Then run [`backend/security.sql`](backend/security.sql) according to the deploym
 * Configure the following Environment Variable:
   - **Key**: `VITE_API_BASE`
   - **Value**: `https://YOUR-RENDER-BACKEND-URL.onrender.com/api`
+* [`web/vercel.json`](web/vercel.json) configures the site's security headers. The Content Security Policy restricts scripts and network destinations, blocks dynamic JavaScript evaluation, and prevents other sites from embedding the app. If you change the production API origin, update both `VITE_API_BASE` and the policy's `connect-src` list.

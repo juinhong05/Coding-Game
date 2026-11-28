@@ -33,13 +33,14 @@ export function issueToken(user) {
 
 export function decodeToken(token) {
   if (typeof token !== 'string' || token.length > 4096) return false;
-  const [body, mac, extra] = token.split('.');
-  if (!body || !mac || extra) return false;
-  const expected = signature(body);
-  if (mac.length !== expected.length || !crypto.timingSafeEqual(Buffer.from(mac), Buffer.from(expected))) return false;
+  const parts = /^([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]{43})$/.exec(token);
+  if (!parts) return false;
+  const [, body, mac] = parts;
+  if (!crypto.timingSafeEqual(Buffer.from(mac, 'ascii'), Buffer.from(signature(body), 'ascii'))) return false;
   try {
     const payload = JSON.parse(Buffer.from(body, 'base64url').toString('utf8'));
-    if (typeof payload.id !== 'string' || payload.id.length > 100 || payload.exp <= Math.floor(Date.now() / 1000)) return false;
+    if (typeof payload.id !== 'string' || !payload.id || payload.id.length > 100) return false;
+    if (!Number.isSafeInteger(payload.exp) || payload.exp <= Math.floor(Date.now() / 1000)) return false;
     return payload;
   } catch {
     return false;

@@ -32,13 +32,11 @@ function App() {
   
   // Arena State
   const [timer, setTimer] = useState(600); // 10 minutes
-  const [editorContent, setEditorContent] = useState('');
   const [parsonsLines, setParsonsLines] = useState([]);
   const [selectedBugIndex, setSelectedBugIndex] = useState(null);
   const [selectedChoiceIndex, setSelectedChoiceIndex] = useState(null);
   const [miniCode, setMiniCode] = useState('');
   const [miniOutput, setMiniOutput] = useState('');
-  const [testResults, setTestResults] = useState([]);
   const [hasSubmitted, setHasSubmitted] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [explanationText, setExplanationText] = useState('');
@@ -264,13 +262,10 @@ function App() {
     setHasSubmitted(false);
     setIsSuccess(false);
     setExplanationText('');
-    setTestResults([]);
     setSelectedChoiceIndex(null);
     setSelectedBugIndex(null);
     
-    if (challenge.type === 'coding') {
-      setEditorContent(challenge.starterCode);
-    } else if (challenge.type === 'parsons') {
+    if (challenge.type === 'parsons') {
       setParsonsLines(shuffleArray(challenge.lines.map((line, idx) => ({ id: idx, content: line }))));
     }
     
@@ -302,49 +297,6 @@ function App() {
     setParsonsLines(updated);
   };
 
-  // Coding Challenge - Local Runner
-  const runCodeTests = () => {
-    if (!challenge || challenge.type !== 'coding') return;
-    
-    try {
-      // eslint-disable-next-line no-new-func
-      const userFn = new Function(`return ${editorContent}`)();
-      
-      const results = challenge.testCases.map((tc) => {
-        const args = JSON.parse(tc.input);
-        const expected = JSON.parse(tc.expected);
-        try {
-          const actual = userFn(...args);
-          const passed = JSON.stringify(actual) === JSON.stringify(expected);
-          return {
-            passed,
-            input: tc.input,
-            expected: tc.expected,
-            actual: JSON.stringify(actual)
-          };
-        } catch (err) {
-          return {
-            passed: false,
-            input: tc.input,
-            expected: tc.expected,
-            actual: `Execution Error: ${err.message}`
-          };
-        }
-      });
-
-      setTestResults(results);
-      return results.every(r => r.passed);
-    } catch (err) {
-      setTestResults([{
-        passed: false,
-        input: 'Compilation',
-        expected: 'Successful parse',
-        actual: `Syntax Error: ${err.message}`
-      }]);
-      return false;
-    }
-  };
-
   // Submit Challenge Solution
   const submitSolution = async () => {
     if (hasSubmitted) return;
@@ -354,9 +306,7 @@ function App() {
     let submissionSuccess = false;
     let explanation = '';
 
-    if (challenge.type === 'coding') {
-      submissionSuccess = runCodeTests();
-    } else if (challenge.type === 'parsons') {
+    if (challenge.type === 'parsons') {
       const submissionLines = parsonsLines.map(line => line.content);
       const res = await apiFetch(`${API_BASE}/challenges/verify`, {
         method: 'POST',
@@ -1151,32 +1101,13 @@ function App() {
                   {playingMiniGame ? playingMiniGame.description : challenge.description}
                 </div>
                 
-                {!playingMiniGame && challenge.type === 'coding' && testResults.length > 0 && (
-                  <div className="glass-card test-results-card">
-                    <h4 className="small-stat-lbl">VALIDATION RUN LOG</h4>
-                    <div className="test-results-grid">
-                      {testResults.map((tr, idx) => (
-                        <div key={idx} className={`test-result-row ${tr.passed ? 'passed' : 'failed'}`}>
-                          <div>
-                            <div style={{ fontWeight: 600 }}>Test Case #{idx + 1}</div>
-                            <div style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>Input: {tr.input}</div>
-                            <div style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>Expected: {tr.expected} | Got: {tr.actual}</div>
-                          </div>
-                          <span className={`test-status-badge ${tr.passed ? 'passed' : 'failed'}`}>
-                            {tr.passed ? 'PASS' : 'FAIL'}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
               </div>
 
               <div className="glass-card workspace-card">
                 <div className="workspace-header">
                   <span>WORKSPACE CONSOLE</span>
                   <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                    {playingMiniGame ? 'MINI CHALLENGE' : 'JS COMPATIBLE'}
+                    {playingMiniGame ? 'MINI CHALLENGE' : 'DAILY CHALLENGE'}
                   </span>
                 </div>
 
@@ -1213,17 +1144,6 @@ function App() {
                 ) : (
                   /* STANDARD DAILY CHALLENGE WORKSPACE */
                   <>
-                    {challenge.type === 'coding' && (
-                      <div className="coding-editor-container">
-                        <textarea
-                          className="editor-textarea"
-                          value={editorContent}
-                          onChange={(e) => setEditorContent(e.target.value)}
-                          spellCheck="false"
-                        />
-                      </div>
-                    )}
-
                     {challenge.type === 'parsons' && (
                       <div className="parsons-container">
                         <p style={{ fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '8px' }}>
@@ -1296,11 +1216,6 @@ function App() {
                       <button className="btn-neon btn-secondary" onClick={() => setIsPlaying(false)}>
                         ABORT MISSION
                       </button>
-                      {challenge.type === 'coding' && (
-                        <button className="btn-neon btn-cyan" onClick={runCodeTests}>
-                          RUN TESTS
-                        </button>
-                      )}
                       <button className="btn-neon btn-purple" onClick={submitSolution}>
                         SUBMIT VECTOR
                       </button>

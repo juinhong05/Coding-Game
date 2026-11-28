@@ -225,8 +225,6 @@ app.post('/api/challenges/verify', (req, res) => {
         success = submission.length === challenge.lines.length &&
                   submission.every((line, idx) => line.trim() === challenge.lines[idx].trim());
       }
-    } else if (challenge.type === 'coding') {
-      success = true;
     } else if (challenge.type === 'multiple_choice') {
       success = parseInt(submission) === challenge.correctOptionIndex;
       explanation = "Great job! You analyzed the code correctly.";
