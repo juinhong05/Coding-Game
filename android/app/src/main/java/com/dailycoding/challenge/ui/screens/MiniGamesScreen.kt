@@ -47,8 +47,8 @@ fun MiniGamesScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         if (activeGame == null) {
-            Text("🕹️ MINI GAMES", fontSize = 23.sp, fontWeight = FontWeight.Bold, color = NeonCyan)
-            Text("Write code to clear each game. First clears earn 10 points; replays are practice.", color = TextSecondary, fontSize = 13.sp)
+            Text("Mini games", fontSize = 23.sp, fontWeight = FontWeight.Bold, color = NeonCyan)
+            Text("Write code to clear each game. Earn 10 points on your first clear. Replay for practice.", color = TextSecondary, fontSize = 13.sp)
 
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 listOf("python" to "🐍 Python", "cpp" to "⚙️ C++").forEach { (language, label) ->

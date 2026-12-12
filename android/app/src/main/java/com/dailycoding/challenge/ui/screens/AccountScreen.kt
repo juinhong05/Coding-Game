@@ -56,7 +56,7 @@ fun AccountScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text(
-            text = "PROFILE & DATA SECURE",
+            text = "Account",
             fontSize = 20.sp,
             fontWeight = FontWeight.ExtraBold,
             color = Color.White,
@@ -103,7 +103,7 @@ fun AccountScreen(
                                 .padding(12.dp)
                         ) {
                             Column {
-                                Text(text = "CONNECTION VECTOR CODE", fontSize = 9.sp, color = TextMuted, fontWeight = FontWeight.Bold)
+                                Text(text = "SYNC CODE", fontSize = 9.sp, color = TextMuted, fontWeight = FontWeight.Bold)
                                 Text(text = user.syncCode, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = NeonPurple, fontFamily = FontFamily.Monospace)
                             }
                         }
@@ -256,14 +256,14 @@ fun AccountScreen(
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 Text(
-                    text = "SYNC DEVICE GUEST CODES",
+                    text = "Link a device",
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     color = NeonCyan
                 )
 
                 Text(
-                    text = "Alternatively, input the 6-digit sync vector from another device to merge local statistics.",
+                    text = "Enter the sync code from your other device to merge progress.",
                     fontSize = 12.sp,
                     color = TextSecondary
                 )
@@ -278,7 +278,7 @@ fun AccountScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column {
-                        Text(text = "THIS CODE VECTOR", fontSize = 8.sp, fontWeight = FontWeight.Bold, color = TextMuted)
+                        Text(text = "YOUR SYNC CODE", fontSize = 8.sp, fontWeight = FontWeight.Bold, color = TextMuted)
                         Text(
                             text = user.syncCode,
                             fontSize = 18.sp,

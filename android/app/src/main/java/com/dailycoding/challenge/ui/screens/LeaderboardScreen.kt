@@ -34,8 +34,8 @@ fun LeaderboardScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text(
-            text = "GLOBAL LEADERBOARD",
-            fontSize = 20.sp,
+            text = "Leaderboard",
+            fontSize = 23.sp,
             fontWeight = FontWeight.ExtraBold,
             color = Color.White,
             modifier = Modifier.padding(vertical = 8.dp)

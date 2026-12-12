@@ -1,5 +1,13 @@
 package com.dailycoding.challenge.ui.screens
 
+import androidx.compose.foundation.Image
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextOverflow
+import com.dailycoding.challenge.R
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -33,315 +41,101 @@ fun DashboardScreen(
 ) {
     val languageProgress = user.completedChallenges.forLanguage(user.preferredLanguage)
     val isCompletedToday = challenge.id in languageProgress
-    val currentLevelIndex = languageProgress.size + 1
+    val level = (languageProgress.size + 1).coerceAtMost(200)
+    val start = (level - 1) / 5 * 5 + 1
+    val topics = listOf("Printing", "Variables", "Swapping", "Conditions", "Loops",
+        "Indexing", "Sums", "Strings", "Logic", "Functions")
+    val days = user.lastCompletedDate?.let {
+        runCatching { ChronoUnit.DAYS.between(LocalDate.parse(it), LocalDate.now()) }.getOrNull()
+    } ?: 0L
+    val recovering = days < 3 && (days == 2L || user.recoveryLevelPasses > 0)
+    val streak = if (days >= 3) 0 else user.streak
+    val frame = RoundedCornerShape(18.dp)
 
     Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(BgDarker)
-            .padding(16.dp)
+        modifier.fillMaxSize().background(BgDarker).verticalScroll(rememberScrollState()).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // App Title Section
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 8.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column {
-                Text(
-                    text = "SYNAPSE",
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = NeonCyan
-                )
-                Text(
-                    text = "Daily Coding Arena",
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = TextSecondary,
-                    letterSpacing = 1.sp
-                )
-            }
-            Text(
-                text = user.nickname,
-                fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
-                fontSize = 12.sp,
-                color = NeonCyan,
-                modifier = Modifier
-                    .border(1.dp, NeonCyan.copy(alpha = 0.3f), RoundedCornerShape(50.dp))
-                    .padding(horizontal = 12.dp, vertical = 6.dp)
-            )
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text("</>", color = NeonCyan, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, fontSize = 22.sp)
+            Text("Synapse", color = TextPrimary, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold)
+            Text(user.nickname, Modifier.weight(1f), color = TextSecondary, textAlign = TextAlign.End,
+                maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 13.sp)
         }
-
-        Spacer(modifier = Modifier.height(10.dp))
-
-        // Language selector selector bar
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            val languages = listOf("python" to "🐍 Python Curriculum", "cpp" to "⚙️ C++ Curriculum")
-            languages.forEach { (langKey, label) ->
-                val isSelected = user.preferredLanguage == langKey
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(
-                            if (isSelected) NeonCyan.copy(alpha = 0.08f)
-                            else Color.White.copy(alpha = 0.01f)
-                        )
-                        .border(
-                            1.dp,
-                            if (isSelected) NeonCyan
-                            else Color.White.copy(alpha = 0.05f),
-                            RoundedCornerShape(10.dp)
-                        )
-                        .clickable { onLanguageSelected(langKey) }
-                        .padding(vertical = 10.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = label,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = if (isSelected) NeonCyan else TextSecondary
-                    )
+        Row {
+            Text("Coding ", fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
+            Text("Arena", fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, color = NeonCyan)
+        }
+        Row(Modifier.fillMaxWidth().border(1.dp, Outline, RoundedCornerShape(14.dp)).padding(4.dp)) {
+            listOf("python" to "Python", "cpp" to "C++").forEach { (id, label) ->
+                val active = user.preferredLanguage == id
+                Text(label, Modifier.weight(1f).clip(RoundedCornerShape(10.dp))
+                    .background(if (active) NeonCyan else Color.Transparent)
+                    .clickable { onLanguageSelected(id) }.padding(vertical = 12.dp),
+                    color = if (active) BgDarker else TextSecondary,
+                    textAlign = TextAlign.Center, fontWeight = FontWeight.Bold)
+            }
+        }
+        Column(Modifier.fillMaxWidth().clip(frame).background(BgCard).border(1.dp, Outline, frame)) {
+            Image(painterResource(R.drawable.expedition), null,
+                Modifier.fillMaxWidth().aspectRatio(2.2f), alignment = Alignment.CenterEnd,
+                contentScale = ContentScale.Crop)
+            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("Level " + level.toString().padStart(2, '0'),
+                    Modifier.border(1.dp, NeonCyan, RoundedCornerShape(8.dp)).padding(horizontal = 10.dp, vertical = 4.dp),
+                    color = NeonCyan, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                Text(challenge.title.substringBefore(" (Level "), fontWeight = FontWeight.ExtraBold, fontSize = 27.sp, lineHeight = 32.sp)
+                Text(challenge.description.substringBefore("\n\n"), color = TextSecondary, lineHeight = 22.sp, fontSize = 15.sp)
+                Button(onClick = onStartChallenge, enabled = !isCompletedToday,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp), shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = NeonCyan, contentColor = BgDarker)) {
+                    Text(if (isCompletedToday) "✓ Level complete" else "▶   Start challenge", fontSize = 16.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        // Main Daily Challenge Card
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1.1f)
-                .clip(RoundedCornerShape(16.dp))
-                .border(1.dp, NeonPurple.copy(alpha = 0.2f), RoundedCornerShape(16.dp)),
-            colors = CardDefaults.cardColors(containerColor = BgCard)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(18.dp),
-                verticalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .background(
-                                    when (challenge.type) {
-                                        "multiple_choice" -> NeonCyan.copy(alpha = 0.15f)
-                                        "parsons" -> NeonPurple.copy(alpha = 0.15f)
-                                        else -> NeonRose.copy(alpha = 0.15f)
-                                    },
-                                    RoundedCornerShape(6.dp)
-                                )
-                                .border(
-                                    1.dp,
-                                    when (challenge.type) {
-                                        "multiple_choice" -> NeonCyan.copy(alpha = 0.4f)
-                                        "parsons" -> NeonPurple.copy(alpha = 0.4f)
-                                        else -> NeonRose.copy(alpha = 0.4f)
-                                    },
-                                    RoundedCornerShape(6.dp)
-                                )
-                                .padding(horizontal = 8.dp, vertical = 4.dp)
-                        ) {
-                            Text(
-                                text = challenge.type.replace("_", " ").uppercase(),
-                                fontSize = 9.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = when (challenge.type) {
-                                    "multiple_choice" -> NeonCyan
-                                    "parsons" -> NeonPurple
-                                    else -> NeonRose
-                                }
-                            )
-                        }
-
-                        Text(
-                            text = "LEVEL $currentLevelIndex",
-                            fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = NeonAmber
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    Text(
-                        text = challenge.title,
-                        fontSize = 22.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White
-                    )
-
-                    Spacer(modifier = Modifier.height(6.dp))
-
-                    Text(
-                        text = challenge.description,
-                        fontSize = 13.sp,
-                        color = TextSecondary,
-                        lineHeight = 18.sp
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(10.dp))
-
-                if (isCompletedToday) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .background(NeonEmerald.copy(alpha = 0.1f), RoundedCornerShape(12.dp))
-                            .border(1.dp, NeonEmerald.copy(alpha = 0.3f), RoundedCornerShape(12.dp))
-                            .padding(12.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = "✓ LEVEL COMPLETED",
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = NeonEmerald,
-                            textAlign = TextAlign.Center
-                        )
-                    }
-                } else {
-                    Button(
-                        onClick = onStartChallenge,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(46.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
-                        shape = RoundedCornerShape(12.dp),
-                        contentPadding = PaddingValues()
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .background(
-                                    Brush.horizontalGradient(listOf(NeonPurple, NeonPink))
-                                ),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = "LAUNCH PLAY ARENA",
-                                color = Color.White,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 13.sp
-                            )
+        Column(Modifier.fillMaxWidth().background(BgCard, frame).border(1.dp, Outline, frame).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text("Progress", fontSize = 21.sp, fontWeight = FontWeight.Bold)
+            Text("${languageProgress.size} of 200 levels complete", fontSize = 13.sp, color = TextSecondary)
+            Box(Modifier.fillMaxWidth()) {
+                Box(Modifier.fillMaxWidth(.8f).align(Alignment.TopCenter).padding(top = 15.dp).height(3.dp).background(Outline))
+                Row {
+                    for (step in start until start + 5) {
+                        val reached = step <= level
+                        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Box(Modifier.size(33.dp).background(if (reached) NeonCyan else BgDarker, frame)
+                                .border(1.dp, if (reached) NeonCyan else Outline, frame), contentAlignment = Alignment.Center) {
+                                Text(if (step <= languageProgress.size) "✓" else step.toString(),
+                                    color = if (reached) BgDarker else TextPrimary, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            }
+                            Text(topics[(step - 1) % 10], Modifier.padding(top = 6.dp), fontSize = 10.sp,
+                                lineHeight = 13.sp, textAlign = TextAlign.Center, color = TextSecondary)
                         }
                     }
                 }
             }
-        }
-
-        Spacer(modifier = Modifier.height(10.dp))
-
-        // Row of Stats (Score & Streak)
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Card(
-                modifier = Modifier
-                    .weight(1f)
-                    .border(1.dp, varBorderLight(), RoundedCornerShape(12.dp)),
-                colors = CardDefaults.cardColors(containerColor = BgCard)
-            ) {
-                Column(
-                    modifier = Modifier.padding(10.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        text = user.score.toString(),
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = NeonAmber
-                    )
-                    Text(text = "SCORE", fontSize = 9.sp, fontWeight = FontWeight.Bold, color = TextMuted)
-                }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Stat("★  Score", user.score, NeonCyan)
+                Stat("♨  Streak", streak, if (recovering || days >= 3) TextMuted else NeonCyan)
             }
-
-            Card(
-                modifier = Modifier
-                    .weight(1f)
-                    .border(1.dp, varBorderLight(), RoundedCornerShape(12.dp)),
-                colors = CardDefaults.cardColors(containerColor = BgCard)
-            ) {
-                Column(
-                    modifier = Modifier.padding(10.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        text = "${user.streak} 🔥",
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = NeonRose
-                    )
-                    Text(text = "STREAK", fontSize = 9.sp, fontWeight = FontWeight.Bold, color = TextMuted)
-                }
-            }
+            if (recovering) Text("Complete two levels today to save your streak.", color = TextSecondary)
         }
-
-        Spacer(modifier = Modifier.height(10.dp))
-
-        // Concept Tutorial Guide Card
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(0.9f)
-                .border(1.dp, varBorderLight(), RoundedCornerShape(12.dp)),
-            colors = CardDefaults.cardColors(containerColor = BgCard)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(16.dp)
-            ) {
-                Text(
-                    text = "📖 CONCEPT TUTORIAL",
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = NeonCyan,
-                    letterSpacing = 0.5.sp
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                val tutorialText = challenge.tutorial ?: "No concept details loaded for this level."
-                val scrollState = rememberScrollState()
-
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .verticalScroll(scrollState),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    tutorialText.split("\n\n").forEach { paragraph ->
-                        Text(
-                            text = paragraph.replace("**", "").replace("`", ""),
-                            fontSize = 13.sp,
-                            color = TextSecondary,
-                            lineHeight = 18.sp
-                        )
-                    }
-                }
+        Column(Modifier.fillMaxWidth().background(BgCard, frame).border(1.dp, Outline, frame).padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text("Concept Guide", fontWeight = FontWeight.Bold, fontSize = 21.sp, color = NeonCyan)
+            challenge.tutorial.orEmpty().split("\n\n").forEach {
+                Text(it.replace("**", "").replace("`", ""), fontSize = 15.sp, color = TextSecondary, lineHeight = 23.sp)
             }
         }
     }
 }
 
-private fun varBorderLight(): Color {
-    return Color(0xFF2E303A).copy(alpha = 0.4f)
+private val Outline = Color(0xFF304964)
+
+@Composable
+private fun RowScope.Stat(label: String, value: Int, accent: Color) {
+    Column(Modifier.weight(1f).background(Color(0xFF0E282F), RoundedCornerShape(12.dp)).padding(12.dp)) {
+        Text(label, color = accent, fontSize = 14.sp)
+        Text(value.toString(), fontWeight = FontWeight.Bold, fontSize = 22.sp)
+    }
 }

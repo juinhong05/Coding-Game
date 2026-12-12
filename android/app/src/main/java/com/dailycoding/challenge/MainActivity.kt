@@ -407,7 +407,7 @@ class MainActivity : ComponentActivity() {
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             CircularProgressIndicator(color = NeonCyan)
-                            Text(text = "CONNECTING VECTOR MESH...", fontSize = 12.sp, color = NeonCyan)
+                            Text(text = "Loading your arena…", fontSize = 12.sp, color = NeonCyan)
                         }
                     }
                 } else if (networkError != null) {
@@ -451,7 +451,7 @@ class MainActivity : ComponentActivity() {
                                 bottomBar = {
                                     NavigationBar(
                                         containerColor = BgDark,
-                                        tonalElevation = 8.dp
+                                        tonalElevation = 0.dp
                                     ) {
                                         NavigationBarItem(
                                             selected = activeTab == "dashboard",
@@ -459,7 +459,7 @@ class MainActivity : ComponentActivity() {
                                             icon = { Text(text = "🎮", fontSize = 18.sp) },
                                             label = { Text("Arena") },
                                             colors = NavigationBarItemDefaults.colors(
-                                                selectedIconColor = NeonCyan,
+                                                selectedIconColor = NeonCyan, selectedTextColor = NeonCyan,
                                                 indicatorColor = NeonCyan.copy(alpha = 0.1f)
                                             )
                                         )
@@ -469,17 +469,17 @@ class MainActivity : ComponentActivity() {
                                             icon = { Text(text = "🕹️", fontSize = 18.sp) },
                                             label = { Text("Games") },
                                             colors = NavigationBarItemDefaults.colors(
-                                                selectedIconColor = NeonPurple,
-                                                indicatorColor = NeonPurple.copy(alpha = 0.12f)
+                                                selectedIconColor = NeonCyan, selectedTextColor = NeonCyan,
+                                                indicatorColor = NeonCyan.copy(alpha = 0.12f)
                                             )
                                         )
                                         NavigationBarItem(
                                             selected = activeTab == "leaderboard",
                                             onClick = { activeTab = "leaderboard"; refreshLeaderboard() },
                                             icon = { Text(text = "📊", fontSize = 18.sp) },
-                                            label = { Text("Leaderboard") },
+                                            label = { Text("Ranks") },
                                             colors = NavigationBarItemDefaults.colors(
-                                                selectedIconColor = NeonCyan,
+                                                selectedIconColor = NeonCyan, selectedTextColor = NeonCyan,
                                                 indicatorColor = NeonCyan.copy(alpha = 0.1f)
                                             )
                                         )
@@ -489,7 +489,7 @@ class MainActivity : ComponentActivity() {
                                             icon = { Text(text = "👤", fontSize = 18.sp) },
                                             label = { Text("Account") },
                                             colors = NavigationBarItemDefaults.colors(
-                                                selectedIconColor = NeonCyan,
+                                                selectedIconColor = NeonCyan, selectedTextColor = NeonCyan,
                                                 indicatorColor = NeonCyan.copy(alpha = 0.1f)
                                             )
                                         )

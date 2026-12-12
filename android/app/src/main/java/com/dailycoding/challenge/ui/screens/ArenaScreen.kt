@@ -78,7 +78,7 @@ fun ArenaScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Box(
                     modifier = Modifier
                         .background(NeonCyan.copy(alpha = 0.1f), RoundedCornerShape(4.dp))
@@ -372,7 +372,7 @@ fun ArenaScreen(
                 colors = ButtonDefaults.buttonColors(containerColor = Color.White.copy(alpha = 0.05f)),
                 shape = RoundedCornerShape(10.dp)
             ) {
-                Text(text = "ABORT MISSION", color = TextPrimary, fontWeight = FontWeight.Bold)
+                Text(text = "Exit challenge", color = TextPrimary, fontWeight = FontWeight.Bold)
             }
 
             Button(
@@ -412,7 +412,7 @@ fun ArenaScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "SUBMIT VECTOR",
+                        text = "Check answer",
                         color = Color.White,
                         fontWeight = FontWeight.Bold
                     )

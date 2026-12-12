@@ -17,6 +17,23 @@ function saveSession(profile) {
   localStorage.setItem('synapse_token', profile.token);
 }
 
+const tabs = [['dashboard','Arena'], ['minigames','Mini games'], ['leaderboard','Leaderboard'], ['account','Account']];
+const topics = ['Printing text','Variables','Swapping','Conditions','Loops','Indexing','Sums','Strings','Logic','Functions'];
+const paths = {
+  dashboard: 'M4 5l7 7-7 7M12 19h9',
+  minigames: 'M8 6h8q4 0 5 6l1 6q-1 4-6-2H8q-5 6-6 2l1-6q1-6 5-6ZM6 11h4M8 9v4M15 12h.1M18 10h.1',
+  leaderboard: 'M6 3h12v6a6 6 0 0 1-12 0ZM6 5H2v2q0 5 5 5M18 5h4v2q0 5-5 5M12 15v6M7 21h10',
+  account: 'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21a8 7 0 0 1 16 0',
+  score: 'M12 2l3 6.5 7 1-5 5 1 7-6-3.5-6 3.5 1-7-5-5 7-1Z',
+  fire: 'M12 2q1 6-5 10l-1-4C-5 28 30 26 18 7l-2 4q0-6-4-9Z',
+  book: 'M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15',
+  bars: 'M4 20v-6M12 20V9M20 20V3',
+  check: 'M20 12v8H4V4h12M8 11l4 4L22 4'
+};
+function Icon({name}) {
+  return <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={name === 'bars' ? 4 : 2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name]} /></svg>;
+}
+
 function App() {
   // Navigation & Screen States
   const [activeTab, setActiveTab] = useState('dashboard'); // 'dashboard' | 'minigames' | 'leaderboard' | 'account'
@@ -124,7 +141,7 @@ function App() {
       const data = await res.json();
       setChallenge(data);
     } catch (err) {
-      console.error("Failed to load daily challenge:", err);
+      setStartupError('Could not load the challenge. Check your connection and try again.');
     }
   };
 
@@ -289,7 +306,11 @@ function App() {
   const handleDrop = (e, targetIndex) => {
     e.preventDefault();
     const sourceIndex = parseInt(e.dataTransfer.getData('text/plain'), 10);
-    if (sourceIndex === targetIndex) return;
+    moveLine(sourceIndex, targetIndex);
+  };
+
+  const moveLine = (sourceIndex, targetIndex) => {
+    if (!Number.isInteger(sourceIndex) || sourceIndex < 0 || sourceIndex >= parsonsLines.length || sourceIndex === targetIndex) return;
 
     const updated = [...parsonsLines];
     const [moved] = updated.splice(sourceIndex, 1);
@@ -655,10 +676,16 @@ function App() {
   };
 
   if (!user || !challenge) {
+    if (startupError) return (
+      <main className="app-container" style={{ justifyContent: 'center', alignItems: 'center', gap: 16 }}>
+        <p role="alert">{startupError}</p>
+        <button className="btn-neon btn-cyan" onClick={() => window.location.reload()}>Retry</button>
+      </main>
+    );
     return (
       <div style={{ display: 'flex', flexGrow: 1, alignItems: 'center', justifyContent: 'center', height: '100vh', flexDirection: 'column', gap: '16px' }}>
         <div style={{ width: '40px', height: '40px', border: '3px solid rgba(6,182,212,0.2)', borderTopColor: '#06b6d4', borderRadius: '50%', animation: 'spin 1s linear infinite' }} />
-        <p style={{ color: 'var(--neon-cyan)', fontFamily: 'var(--font-mono)', fontSize: '14px' }}>INITIALIZING NEURAL ARENA...</p>
+        <p style={{ color: 'var(--neon-cyan)', fontFamily: 'var(--font-mono)', fontSize: '14px' }}>Loading your arena…</p>
         <style>{`@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }`}</style>
       </div>
     );
@@ -668,7 +695,7 @@ function App() {
   const activeCompletedList = Array.isArray(user.completedChallenges)
     ? (activeLang === 'python' ? user.completedChallenges : [])
     : (user.completedChallenges?.[activeLang] || []);
-  const currentLevelIndex = activeCompletedList.length + 1;
+  const currentLevelIndex = Math.min(200, activeCompletedList.length + 1);
   const isCurriculumCompleted = activeCompletedList.includes(challenge.id);
   const daysSinceCompletion = daysBetween(user.lastCompletedDate, new Date().toISOString().slice(0, 10));
   const streakExpired = daysSinceCompletion !== null && daysSinceCompletion >= 3;
@@ -679,129 +706,84 @@ function App() {
     <>
       <header className="app-header">
         <div className="app-container header-content">
-          <div className="logo-section">
-            <h1 className="logo-title">⚡ SYNAPSE</h1>
-            <span className="logo-subtitle">Daily Coding Curriculum</span>
-          </div>
-          <div className="stats-summary">
-            <div className="stat-capsule score">
-              <span>🏆</span>
-              <span>{user.score.toLocaleString()} PTS</span>
-            </div>
-            <div className="stat-capsule streak">
-              <span style={{ filter: streakRecovering || streakExpired ? 'grayscale(1)' : 'none' }}>🔥</span>
-              <span>{visibleStreak} DAYS{streakRecovering ? ' · PASS 2 LEVELS TO RECOVER' : ''}</span>
-            </div>
-            <span className="profile-badge">{user.nickname}</span>
+          <h1 className="brand"><span>&lt;/&gt;</span> Synapse</h1>
+          {!isPlaying && <nav className="nav-tabs" aria-label="Main">
+            {tabs.map(([id, label]) => (
+              <button key={id} aria-current={activeTab === id ? 'page' : undefined}
+                onClick={() => {
+                  setActiveTab(id);
+                  if (id === 'minigames') fetchMiniGames(user.id, activeLang);
+                  if (id === 'leaderboard') fetchLeaderboard();
+                }}>
+                <Icon name={id} />{label}
+              </button>
+            ))}
+          </nav>}
+          <div className="hud">
+            <span><Icon name="score" /><small>Score</small>{user.score.toLocaleString()}</span>
+            <span className={streakRecovering || streakExpired ? 'inactive' : ''}><Icon name="fire" /><small>Streak</small>{visibleStreak} {visibleStreak === 1 ? 'day' : 'days'}</span>
           </div>
         </div>
       </header>
-
-      <main className="app-container" style={{ flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
+      <main className="app-container">
         {!isPlaying ? (
           <>
-            <nav className="nav-tabs">
-              <button 
-                className={`tab-btn ${activeTab === 'dashboard' ? 'active' : ''}`} 
-                onClick={() => { setActiveTab('dashboard'); setIsPlaying(false); }}
-              >
-                🎮 ARENA
-              </button>
-              <button 
-                className={`tab-btn ${activeTab === 'minigames' ? 'active' : ''}`} 
-                onClick={() => { 
-                  setActiveTab('minigames'); 
-                  setIsPlaying(false);
-                  fetchMiniGames(user.id, user.preferredLanguage);
-                }}
-              >
-                🕹️ MINI GAMES
-              </button>
-              <button 
-                className={`tab-btn ${activeTab === 'leaderboard' ? 'active' : ''}`} 
-                onClick={() => { setActiveTab('leaderboard'); fetchLeaderboard(); }}
-              >
-                📊 LEADERBOARD
-              </button>
-              <button 
-                className={`tab-btn ${activeTab === 'account' ? 'active' : ''}`} 
-                onClick={() => { setActiveTab('account'); }}
-              >
-                👤 ACCOUNT
-              </button>
-            </nav>
-
-            {/* Dashboard View */}
             {activeTab === 'dashboard' && (
-              <div className="dashboard-grid">
-                <div>
-                  <div className="language-selector-container">
-                    <button 
-                      className={`lang-btn ${user.preferredLanguage === 'python' ? 'active' : ''}`}
-                      onClick={() => updateLanguage('python')}
-                    >
-                      🐍 Python Curriculum
-                    </button>
-                    <button 
-                      className={`lang-btn ${user.preferredLanguage === 'cpp' ? 'active' : ''}`}
-                      onClick={() => updateLanguage('cpp')}
-                    >
-                      ⚙️ C++ Curriculum
-                    </button>
+              <div className="home">
+                <div className="heading-row">
+                  <div>
+                    <h2>Coding <em>Arena</em></h2>
+                    <p>Solve coding challenges, build your skills, and level up.<i /></p>
                   </div>
-
-                  <div className="glass-card daily-card">
-                    <div className="daily-card-header">
-                      <span className={`challenge-badge badge-${challenge.type}`}>{challenge.type.replace('_', ' ')}</span>
-                      <span className="challenge-date">LEVEL {currentLevelIndex}</span>
-                    </div>
-                    <div className="challenge-info">
-                      <h2>{challenge.title}</h2>
-                      <p className="challenge-desc">
-                        {challenge.description.split('\n\n')[0]}
-                      </p>
-                      {isCurriculumCompleted ? (
-                        <div style={{ background: 'rgba(16,185,129,0.1)', border: '1px solid rgba(16,185,129,0.3)', borderRadius: '12px', padding: '16px', color: 'var(--neon-emerald)', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-                          <span>✓</span> Curriculum level completed! Secure your code algorithms and load the next challenge tomorrow.
-                        </div>
-                      ) : (
-                        <button className="btn-neon btn-purple pulse-glow-purple" onClick={startChallenge}>
-                          LAUNCH PLAY ARENA
-                        </button>
-                      )}
-                    </div>
+                  <div className="language-selector-container">
+                    {['python', 'cpp'].map(lang => (
+                      <button key={lang} className={activeLang === lang ? 'lang-btn active' : 'lang-btn'}
+                        aria-pressed={activeLang === lang} onClick={() => updateLanguage(lang)}>
+                        {lang === 'python' ? 'Python' : 'C++'}
+                      </button>
+                    ))}
                   </div>
                 </div>
-
-                <div className="stats-sidebar">
-                  <div className="glass-card small-stat-card">
-                    <div className="small-stat-val score">{user.score}</div>
-                    <div className="small-stat-lbl">ALL-TIME SCORE</div>
+                <section className="expedition">
+                  <div className="brief">
+                    <span className="level">Level {String(currentLevelIndex).padStart(2, '0')}</span>
+                    <h2>{challenge.title.replace(/ \(Level \d+\)$/, '')}</h2>
+                    <p>{challenge.description.split('\n\n')[0]}</p>
+                    {isCurriculumCompleted ? <strong>✓ Level complete</strong> :
+                      <button className="btn-neon btn-purple" onClick={startChallenge}><span>▶</span> Start challenge</button>}
                   </div>
-
-                  <div className="glass-card small-stat-card">
-                    <div className="small-stat-val streak" style={{ filter: streakRecovering || streakExpired ? 'grayscale(1)' : 'none' }}>{visibleStreak} 🔥</div>
-                    <div className="small-stat-lbl">{streakRecovering ? 'PASS 2 LEVELS TO RECOVER' : 'CURRENT STREAK'}</div>
-                  </div>
-
-                  <div className="glass-card tutorial-card">
-                    <div className="tutorial-title">
-                      <span>📖</span> CONCEPT TUTORIAL
-                    </div>
+                </section>
+                <div className="dashboard-grid">
+                  <section className="glass-card guide">
+                    <h3><Icon name="book" />Concept Guide</h3>
                     <div className="tutorial-text">
-                      {challenge.tutorial ? (
-                        challenge.tutorial.split('\n\n').map((para, idx) => (
-                          <p key={idx} dangerouslySetInnerHTML={{
-                            __html: para
-                              .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-                              .replace(/`(.*?)`/g, '<code>$1</code>')
-                          }} />
-                        ))
-                      ) : (
-                        <p>No active vector details loaded.</p>
-                      )}
+                      {challenge.tutorial?.split('\n\n').map((para, i) =>
+                        <p key={i}>{para.split(/(`[^`]+`|\*\*.*?\*\*)/g).map((part, j) =>
+                          part.startsWith('`') ? <code key={j}>{part.slice(1,-1)}</code> :
+                          part.startsWith('**') ? <strong key={j}>{part.slice(2,-2)}</strong> : part
+                        )}</p>)}
                     </div>
-                  </div>
+                  </section>
+                  <section className="glass-card progress">
+                    <h3><Icon name="bars" />Progress</h3>
+                    <p>{activeLang === 'cpp' ? 'C++' : 'Python'} · {activeCompletedList.length} of 200 levels complete</p>
+                    <ol className="trail">
+                      {Array.from({length: 5}, (_, i) => {
+                        const level = Math.floor((currentLevelIndex - 1) / 5) * 5 + i + 1;
+                        return <li key={level} className={level <= currentLevelIndex ? 'reached' : ''}>
+                          <b>{level <= activeCompletedList.length ? '✓' : level}</b>
+                          {topics[(level - 1) % 10]}
+                        </li>;
+                      })}
+                    </ol>
+                    <div className="metrics">
+                      {[[ 'dashboard', 'Level', currentLevelIndex ], ['check','Completed',activeCompletedList.length], ['score','Score',user.score.toLocaleString()], ['fire','Streak',visibleStreak]].map(([icon,label,value]) =>
+                        <div key={label} className={icon === 'fire' && (streakRecovering || streakExpired) ? 'inactive' : ''}>
+                          <span><Icon name={icon} />{label}</span><strong>{value}</strong>
+                        </div>)}
+                    </div>
+                    {streakRecovering && <p>Complete two levels today to save your streak.</p>}
+                  </section>
                 </div>
               </div>
             )}
@@ -810,7 +792,7 @@ function App() {
             {activeTab === 'minigames' && (
               <div style={{ marginBottom: '40px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                  <h2 className="section-title" style={{ margin: 0 }}>🕹️ KNOWLEDGE MINI GAMES</h2>
+                  <h2 className="section-title" style={{ margin: 0 }}>Mini games</h2>
                   <div className="language-selector-container" style={{ width: 'auto', margin: 0 }}>
                     <button 
                       className={`lang-btn ${user.preferredLanguage === 'python' ? 'active' : ''}`}
@@ -820,7 +802,7 @@ function App() {
                       }}
                       style={{ padding: '8px 16px', fontSize: '12px' }}
                     >
-                      🐍 Python
+                      Python
                     </button>
                     <button 
                       className={`lang-btn ${user.preferredLanguage === 'cpp' ? 'active' : ''}`}
@@ -830,7 +812,7 @@ function App() {
                       }}
                       style={{ padding: '8px 16px', fontSize: '12px' }}
                     >
-                      ⚙️ C++
+                      C++
                     </button>
                   </div>
                 </div>
@@ -883,7 +865,7 @@ function App() {
             {/* Leaderboard View */}
             {activeTab === 'leaderboard' && (
               <div className="glass-card" style={{ marginBottom: '40px' }}>
-                <h2 className="section-title">📊 GLOBAL LEADERBOARD</h2>
+                <h2 className="section-title">Leaderboard</h2>
                 <table className="leaderboard-table">
                   <thead>
                     <tr>
@@ -932,7 +914,7 @@ function App() {
                 <div className="glass-card sync-card">
                   {user.username ? (
                     <>
-                      <h2 className="section-title">👤 PROFILE DETAILS</h2>
+                      <h2 className="section-title">Profile</h2>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                         <div style={{ background: 'rgba(255,255,255,0.02)', padding: '16px', borderRadius: '12px', border: '1px solid var(--border-light)' }}>
                           <div style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: 600 }}>USERNAME</div>
@@ -951,9 +933,9 @@ function App() {
                     </>
                   ) : (
                     <>
-                      <h2 className="section-title">👤 SECURE GUEST PROGRESS</h2>
+                      <h2 className="section-title">Save your progress</h2>
                       <p style={{ color: 'var(--text-secondary)', fontSize: '14px' }}>
-                        You are currently playing on a <strong>Guest profile</strong>. Secure your progress (Score: {user.score}, Level: {currentLevelIndex}) by creating an account.
+                        Playing as <strong>{user.nickname}</strong>. Create an account to save your {user.score} points and level {currentLevelIndex} progress.
                       </p>
                       <form onSubmit={authMode === 'register' ? handleAuthRegister : authMode === 'forgot' ? handleForgotPassword : handleAuthLogin} style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginTop: '10px' }}>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
@@ -1026,9 +1008,9 @@ function App() {
 
                 {/* Legacy Device Link Form */}
                 <div className="glass-card sync-card">
-                  <h2 className="section-title">🗝️ SYNC OTHER DEVICES</h2>
+                  <h2 className="section-title">Link a device</h2>
                   <p style={{ color: 'var(--text-secondary)', fontSize: '14px' }}>
-                    Alternatively, link a secondary guest device using its 6-digit alphanumeric vector code. Progress will be merged dynamically.
+                    Enter the sync code from your other device to merge progress.
                   </p>
                   <div className="sync-code-display" style={{ padding: '12px' }}>
                     <div>
@@ -1147,7 +1129,7 @@ function App() {
                     {challenge.type === 'parsons' && (
                       <div className="parsons-container">
                         <p style={{ fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '8px' }}>
-                          Drag and drop the blocks to place them in the correct semantic order:
+                          Drag the lines or use the arrows to put the code in order.
                         </p>
                         {parsonsLines.map((line, index) => (
                           <div
@@ -1160,6 +1142,10 @@ function App() {
                           >
                             <span className="drag-handle">☰</span>
                             <div className="parsons-code">{line.content}</div>
+                            <div className="move">
+                              <button aria-label="Move line up" disabled={!index} onClick={() => moveLine(index, index-1)}>↑</button>
+                              <button aria-label="Move line down" disabled={index === parsonsLines.length-1} onClick={() => moveLine(index, index+1)}>↓</button>
+                            </div>
                           </div>
                         ))}
                       </div>
@@ -1214,10 +1200,10 @@ function App() {
 
                     <div className="arena-actions">
                       <button className="btn-neon btn-secondary" onClick={() => setIsPlaying(false)}>
-                        ABORT MISSION
+                        Exit challenge
                       </button>
                       <button className="btn-neon btn-purple" onClick={submitSolution}>
-                        SUBMIT VECTOR
+                        Check answer
                       </button>
                     </div>
                   </>
@@ -1279,11 +1265,6 @@ function App() {
         </div>
       )}
 
-      <footer className="footer">
-        <div className="app-container">
-          SYNAPSE CORE PROTOCOL v1.0.0 • POWERED BY ANTIGRAVITY
-        </div>
-      </footer>
     </>
   );
 }
