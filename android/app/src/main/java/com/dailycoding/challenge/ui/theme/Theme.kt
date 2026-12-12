@@ -1,32 +1,32 @@
 package com.dailycoding.challenge.ui.theme
 
-import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
-val BgDarker = Color(0xFF060F20)
-val BgDark = Color(0xFF09162A)
-val BgCard = Color(0xFF0C192C)
-val NeonCyan = Color(0xFF65F5BC)
-val NeonPurple = Color(0xFFB7A3FF)
-val NeonPink = Color(0xFF8476EF)
-val NeonAmber = Color(0xFFFFC674)
-val NeonEmerald = Color(0xFF65F5BC)
-val NeonRose = Color(0xFFFF8297)
+val BgDarker = Color(0xFFF2F2FF)
+val BgDark = Color(0xFFFFFFFF)
+val BgCard = Color(0xFFFFFFFF)
+val NeonCyan = Color(0xFF6523CE)
+val NeonPurple = Color(0xFF7027CE)
+val NeonPink = Color(0xFFA32AAF)
+val NeonAmber = Color(0xFF995200)
+val NeonEmerald = Color(0xFF067655)
+val NeonRose = Color(0xFFBF2949)
 
-val TextPrimary = Color(0xFFF3F4F6)
-val TextSecondary = Color(0xFFC0CDE1)
-val TextMuted = Color(0xFF9AAECB)
+val TextPrimary = Color(0xFF191744)
+val TextSecondary = Color(0xFF37385E)
+val TextMuted = Color(0xFF5B5E80)
 
-private val DarkColorScheme = darkColorScheme(
+private val QuestColors = lightColorScheme(
     primary = NeonCyan,
     secondary = NeonPurple,
     tertiary = NeonAmber,
     background = BgDarker,
     surface = BgDark,
-    onPrimary = Color.Black,
-    onSecondary = Color.Black,
+    onPrimary = Color.White,
+    onSecondary = Color.White,
     onBackground = TextPrimary,
     onSurface = TextPrimary
 )
@@ -34,7 +34,7 @@ private val DarkColorScheme = darkColorScheme(
 @Composable
 fun SynapseTheme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = DarkColorScheme,
+        colorScheme = QuestColors,
         content = content
     )
 }

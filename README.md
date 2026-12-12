@@ -2,7 +2,7 @@
 
 Synapse is an interactive daily coding game designed to teach programming principles to beginners. It features a progressive 200-level syllabus, tutorials, Parsons puzzles, multiple-choice questions, and short code-writing mini games.
 
-The web and Android arenas share a pixel-art mountain scene, a mint language switcher, and a five-level trail that follows your progress in Python or C++. On phones, scroll below the challenge to see your progress and concept guide. Web players can drag code lines or use the up and down buttons with touch or keyboard.
+Coding Quest on web and Android pairs a friendly robot and floating islands with a five-level path. Gold marks the current level and green checks mark completed levels. The Quick guide includes Python and C++ examples for all ten topics. Predict the result, then choose **Show output** to reveal the prepared answer. Web players can drag code lines or use the up and down buttons with touch or keyboard.
 
 ### 🌐 Live Production Link
 Play the live web application here: **[https://coding-game-theta.vercel.app/](https://coding-game-theta.vercel.app/)**

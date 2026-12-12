@@ -138,11 +138,11 @@ private fun CodePanel(code: String) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .background(BgDark, RoundedCornerShape(10.dp))
-            .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(10.dp))
+            .background(Color(0xFF1D1B42), RoundedCornerShape(10.dp))
+            .border(1.dp, TextPrimary.copy(alpha = 0.08f), RoundedCornerShape(10.dp))
             .horizontalScroll(rememberScrollState())
             .padding(14.dp)
     ) {
-        Text(code, color = TextPrimary, fontFamily = FontFamily.Monospace, fontSize = 13.sp, softWrap = false)
+        Text(code, color = Color(0xFF7FFFE0), fontFamily = FontFamily.Monospace, fontSize = 13.sp, softWrap = false)
     }
 }

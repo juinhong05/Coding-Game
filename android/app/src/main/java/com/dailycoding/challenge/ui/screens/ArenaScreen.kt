@@ -85,9 +85,9 @@ fun ArenaScreen(
                         .border(1.dp, NeonCyan.copy(alpha = 0.3f), RoundedCornerShape(4.dp))
                         .padding(horizontal = 6.dp, vertical = 2.dp)
                 ) {
-                    Text(text = challenge.type.uppercase(), fontSize = 9.sp, fontWeight = FontWeight.Bold, color = NeonCyan)
+                    Text(text = if (challenge.type == "parsons") "REORDER" else challenge.type.replace('_', ' ').uppercase(), fontSize = 9.sp, fontWeight = FontWeight.Bold, color = NeonCyan)
                 }
-                Text(text = challenge.title, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                Text(text = challenge.title, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
             }
 
             Box(
@@ -113,13 +113,13 @@ fun ArenaScreen(
             }
         }
 
-        Divider(color = Color.White.copy(alpha = 0.08f))
+        Divider(color = TextPrimary.copy(alpha = 0.08f))
 
         Spacer(modifier = Modifier.height(16.dp))
 
         // Mission briefing
         Text(
-            text = "MISSION BRIEFING",
+            text = "YOUR GOAL",
             fontSize = 10.sp,
             fontWeight = FontWeight.Bold,
             color = TextMuted,
@@ -136,7 +136,7 @@ fun ArenaScreen(
         Spacer(modifier = Modifier.height(16.dp))
 
         Text(
-            text = "WORKSPACE CONSOLE",
+            text = "YOUR CODE",
             fontSize = 10.sp,
             fontWeight = FontWeight.Bold,
             color = TextMuted,
@@ -152,7 +152,7 @@ fun ArenaScreen(
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(12.dp))
                 .background(BgCard)
-                .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(12.dp))
+                .border(1.dp, TextPrimary.copy(alpha = 0.08f), RoundedCornerShape(12.dp))
                 .padding(12.dp)
         ) {
             when (challenge.type) {
@@ -164,7 +164,7 @@ fun ArenaScreen(
                         textStyle = TextStyle(
                             fontFamily = FontFamily.Monospace,
                             fontSize = 13.sp,
-                            color = Color(0xFFE5E7EB)
+                            color = TextPrimary
                         ),
                         singleLine = false,
                         colors = TextFieldDefaults.outlinedTextFieldColors(
@@ -183,8 +183,8 @@ fun ArenaScreen(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .background(Color.White.copy(alpha = 0.02f), RoundedCornerShape(8.dp))
-                                    .border(1.dp, Color.White.copy(alpha = 0.05f), RoundedCornerShape(8.dp))
+                                    .background(TextPrimary.copy(alpha = 0.02f), RoundedCornerShape(8.dp))
+                                    .border(1.dp, TextPrimary.copy(alpha = 0.05f), RoundedCornerShape(8.dp))
                                     .padding(horizontal = 12.dp, vertical = 8.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
@@ -193,7 +193,7 @@ fun ArenaScreen(
                                     text = linePair.second,
                                     fontFamily = FontFamily.Monospace,
                                     fontSize = 12.sp,
-                                    color = Color(0xFFE5E7EB),
+                                    color = TextPrimary,
                                     modifier = Modifier.weight(1f)
                                 )
 
@@ -273,7 +273,7 @@ fun ArenaScreen(
                                     text = line,
                                     fontSize = 12.sp,
                                     fontFamily = FontFamily.Monospace,
-                                    color = Color(0xFFE5E7EB)
+                                    color = TextPrimary
                                 )
                             }
                         }
@@ -291,8 +291,8 @@ fun ArenaScreen(
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .background(BgDarker, RoundedCornerShape(8.dp))
-                                    .border(1.dp, Color.White.copy(alpha = 0.05f), RoundedCornerShape(8.dp))
+                                    .background(Color(0xFF1D1B42), RoundedCornerShape(8.dp))
+                                    .border(1.dp, TextPrimary.copy(alpha = 0.05f), RoundedCornerShape(8.dp))
                                     .padding(12.dp)
                             ) {
                                 Text(
@@ -313,13 +313,13 @@ fun ArenaScreen(
                                     .fillMaxWidth()
                                     .background(
                                         if (isSelected) NeonCyan.copy(alpha = 0.08f)
-                                        else Color.White.copy(alpha = 0.01f),
+                                        else TextPrimary.copy(alpha = 0.01f),
                                         RoundedCornerShape(10.dp)
                                     )
                                     .border(
                                         1.dp,
                                         if (isSelected) NeonCyan
-                                        else Color.White.copy(alpha = 0.05f),
+                                        else TextPrimary.copy(alpha = 0.05f),
                                         RoundedCornerShape(10.dp)
                                     )
                                     .clickable { selectedChoiceIndex = idx }
@@ -330,7 +330,7 @@ fun ArenaScreen(
                                     modifier = Modifier
                                         .size(24.dp)
                                         .background(
-                                            if (isSelected) NeonCyan else Color.White.copy(alpha = 0.05f),
+                                            if (isSelected) NeonCyan else TextPrimary.copy(alpha = 0.05f),
                                             RoundedCornerShape(50.dp)
                                         ),
                                     contentAlignment = Alignment.Center
@@ -348,7 +348,7 @@ fun ArenaScreen(
                                 Text(
                                     text = opt,
                                     fontSize = 13.sp,
-                                    color = Color.White
+                                    color = TextPrimary
                                 )
                             }
                         }
@@ -369,7 +369,7 @@ fun ArenaScreen(
                 modifier = Modifier
                     .weight(1f)
                     .height(48.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Color.White.copy(alpha = 0.05f)),
+                colors = ButtonDefaults.buttonColors(containerColor = TextPrimary.copy(alpha = 0.05f)),
                 shape = RoundedCornerShape(10.dp)
             ) {
                 Text(text = "Exit challenge", color = TextPrimary, fontWeight = FontWeight.Bold)

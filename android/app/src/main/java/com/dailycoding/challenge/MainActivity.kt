@@ -562,29 +562,29 @@ class MainActivity : ComponentActivity() {
                                                 color = TextSecondary
                                             )
                                         }
-                                        Divider(color = Color.White.copy(alpha = 0.08f))
+                                        Divider(color = TextPrimary.copy(alpha = 0.08f))
                                         Row(
                                             modifier = Modifier.fillMaxWidth(),
                                             horizontalArrangement = Arrangement.SpaceBetween
                                         ) {
                                             Text(text = "Base Score:", fontSize = 12.sp, color = TextSecondary)
-                                            Text(text = "+${scoreDetail["base"]} PTS", fontSize = 12.sp, color = Color.White)
+                                            Text(text = "+${scoreDetail["base"]} PTS", fontSize = 12.sp, color = TextPrimary)
                                         }
                                         Row(
                                             modifier = Modifier.fillMaxWidth(),
                                             horizontalArrangement = Arrangement.SpaceBetween
                                         ) {
                                             Text(text = "Time Bonus:", fontSize = 12.sp, color = TextSecondary)
-                                            Text(text = "+${scoreDetail["timeBonus"]} PTS", fontSize = 12.sp, color = Color.White)
+                                            Text(text = "+${scoreDetail["timeBonus"]} PTS", fontSize = 12.sp, color = TextPrimary)
                                         }
                                         Row(
                                             modifier = Modifier.fillMaxWidth(),
                                             horizontalArrangement = Arrangement.SpaceBetween
                                         ) {
                                             Text(text = "Streak Bonus:", fontSize = 12.sp, color = TextSecondary)
-                                            Text(text = "+${scoreDetail["streakBonus"]} PTS", fontSize = 12.sp, color = Color.White)
+                                            Text(text = "+${scoreDetail["streakBonus"]} PTS", fontSize = 12.sp, color = TextPrimary)
                                         }
-                                        Divider(color = Color.White.copy(alpha = 0.08f))
+                                        Divider(color = TextPrimary.copy(alpha = 0.08f))
                                         Row(
                                             modifier = Modifier.fillMaxWidth(),
                                             horizontalArrangement = Arrangement.SpaceBetween
@@ -610,7 +610,7 @@ class MainActivity : ComponentActivity() {
                                         },
                                         colors = ButtonDefaults.buttonColors(containerColor = NeonCyan)
                                     ) {
-                                        Text(text = "CONTINUE JOURNEY", color = Color.Black, fontWeight = FontWeight.Bold)
+                                        Text(text = "CONTINUE JOURNEY", color = Color.White, fontWeight = FontWeight.Bold)
                                     }
                                 },
                                 containerColor = BgDark,

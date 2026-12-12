@@ -37,7 +37,7 @@ fun LeaderboardScreen(
             text = "Leaderboard",
             fontSize = 23.sp,
             fontWeight = FontWeight.ExtraBold,
-            color = Color.White,
+            color = TextPrimary,
             modifier = Modifier.padding(vertical = 8.dp)
         )
 
@@ -66,7 +66,7 @@ fun LeaderboardScreen(
                     Text(text = "STREAK", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = TextMuted, modifier = Modifier.width(60.dp))
                 }
 
-                Divider(color = Color.White.copy(alpha = 0.08f), modifier = Modifier.padding(bottom = 8.dp))
+                Divider(color = TextPrimary.copy(alpha = 0.08f), modifier = Modifier.padding(bottom = 8.dp))
 
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
@@ -120,7 +120,7 @@ fun LeaderboardScreen(
                                             .background(
                                                 when (index) {
                                                     0 -> NeonAmber.copy(alpha = 0.15f)
-                                                    1 -> Color.White.copy(alpha = 0.1f)
+                                                    1 -> TextPrimary.copy(alpha = 0.1f)
                                                     2 -> NeonRose.copy(alpha = 0.15f)
                                                     else -> Color.Transparent
                                                 }
@@ -129,7 +129,7 @@ fun LeaderboardScreen(
                                                 1.dp,
                                                 when (index) {
                                                     0 -> NeonAmber.copy(alpha = 0.4f)
-                                                    1 -> Color.White.copy(alpha = 0.3f)
+                                                    1 -> TextPrimary.copy(alpha = 0.3f)
                                                     2 -> NeonRose.copy(alpha = 0.4f)
                                                     else -> Color.Transparent
                                                 },
@@ -146,7 +146,7 @@ fun LeaderboardScreen(
                                             fontWeight = FontWeight.Bold,
                                             color = when (index) {
                                                 0 -> NeonAmber
-                                                1 -> Color.White
+                                                1 -> TextPrimary
                                                 2 -> NeonRose
                                                 else -> TextMuted
                                             }
@@ -160,7 +160,7 @@ fun LeaderboardScreen(
                                     fontFamily = FontFamily.Monospace,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 13.sp,
-                                    color = if (isCurrentUser) NeonCyan else Color.White,
+                                    color = if (isCurrentUser) NeonCyan else TextPrimary,
                                     modifier = Modifier.weight(1f)
                                 )
 

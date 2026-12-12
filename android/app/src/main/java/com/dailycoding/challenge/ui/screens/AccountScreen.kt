@@ -59,7 +59,7 @@ fun AccountScreen(
             text = "Account",
             fontSize = 20.sp,
             fontWeight = FontWeight.ExtraBold,
-            color = Color.White,
+            color = TextPrimary,
             modifier = Modifier.padding(vertical = 4.dp)
         )
 
@@ -87,19 +87,19 @@ fun AccountScreen(
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .background(Color.White.copy(alpha = 0.02f), RoundedCornerShape(10.dp))
+                                .background(TextPrimary.copy(alpha = 0.02f), RoundedCornerShape(10.dp))
                                 .padding(12.dp)
                         ) {
                             Column {
                                 Text(text = "USERNAME", fontSize = 9.sp, color = TextMuted, fontWeight = FontWeight.Bold)
-                                Text(text = user.username, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                                Text(text = user.username, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
                             }
                         }
 
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .background(Color.White.copy(alpha = 0.02f), RoundedCornerShape(10.dp))
+                                .background(TextPrimary.copy(alpha = 0.02f), RoundedCornerShape(10.dp))
                                 .padding(12.dp)
                         ) {
                             Column {
@@ -112,7 +112,7 @@ fun AccountScreen(
                     Button(
                         onClick = onLogout,
                         modifier = Modifier.fillMaxWidth().height(44.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color.White.copy(alpha = 0.05f)),
+                        colors = ButtonDefaults.buttonColors(containerColor = TextPrimary.copy(alpha = 0.05f)),
                         shape = RoundedCornerShape(10.dp)
                     ) {
                         Text(text = "LOG OUT OF ACCOUNT", color = TextPrimary, fontWeight = FontWeight.Bold)
@@ -138,12 +138,12 @@ fun AccountScreen(
                         value = usernameInput,
                         onValueChange = { usernameInput = it },
                         modifier = Modifier.fillMaxWidth(),
-                        textStyle = TextStyle(color = Color.White, fontSize = 14.sp),
+                        textStyle = TextStyle(color = TextPrimary, fontSize = 14.sp),
                         placeholder = { Text(text = "Enter username", color = TextMuted, fontSize = 14.sp) },
                         singleLine = true,
                         colors = TextFieldDefaults.outlinedTextFieldColors(
                             focusedBorderColor = NeonPurple,
-                            unfocusedBorderColor = Color.White.copy(alpha = 0.1f)
+                            unfocusedBorderColor = TextPrimary.copy(alpha = 0.1f)
                         )
                     )
 
@@ -151,14 +151,14 @@ fun AccountScreen(
                         value = passwordInput,
                         onValueChange = { passwordInput = it },
                         modifier = Modifier.fillMaxWidth(),
-                        textStyle = TextStyle(color = Color.White, fontSize = 14.sp),
+                        textStyle = TextStyle(color = TextPrimary, fontSize = 14.sp),
                         placeholder = { Text(text = "Enter password", color = TextMuted, fontSize = 14.sp) },
                         singleLine = true,
                         visualTransformation = PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                         colors = TextFieldDefaults.outlinedTextFieldColors(
                             focusedBorderColor = NeonPurple,
-                            unfocusedBorderColor = Color.White.copy(alpha = 0.1f)
+                            unfocusedBorderColor = TextPrimary.copy(alpha = 0.1f)
                         )
                     )
 
@@ -212,7 +212,7 @@ fun AccountScreen(
                                 when (authStatus.first) {
                                     "success" -> NeonEmerald.copy(alpha = 0.1f)
                                     "error" -> NeonRose.copy(alpha = 0.1f)
-                                    else -> Color.White.copy(alpha = 0.02f)
+                                    else -> TextPrimary.copy(alpha = 0.02f)
                                 },
                                 RoundedCornerShape(8.dp)
                             )
@@ -221,7 +221,7 @@ fun AccountScreen(
                                 when (authStatus.first) {
                                     "success" -> NeonEmerald.copy(alpha = 0.3f)
                                     "error" -> NeonRose.copy(alpha = 0.3f)
-                                    else -> Color.White.copy(alpha = 0.1f)
+                                    else -> TextPrimary.copy(alpha = 0.1f)
                                 },
                                 RoundedCornerShape(8.dp)
                             )
@@ -271,8 +271,8 @@ fun AccountScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(Color.White.copy(alpha = 0.02f), RoundedCornerShape(10.dp))
-                        .border(1.dp, Color.White.copy(alpha = 0.05f), RoundedCornerShape(10.dp))
+                        .background(TextPrimary.copy(alpha = 0.02f), RoundedCornerShape(10.dp))
+                        .border(1.dp, TextPrimary.copy(alpha = 0.05f), RoundedCornerShape(10.dp))
                         .padding(12.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
@@ -290,7 +290,7 @@ fun AccountScreen(
 
                     Button(
                         onClick = { clipboardManager.setText(AnnotatedString(user.syncCode)) },
-                        colors = ButtonDefaults.buttonColors(containerColor = Color.White.copy(alpha = 0.05f)),
+                        colors = ButtonDefaults.buttonColors(containerColor = TextPrimary.copy(alpha = 0.05f)),
                         shape = RoundedCornerShape(8.dp),
                         contentPadding = PaddingValues(horizontal = 12.dp)
                     ) {
@@ -306,7 +306,7 @@ fun AccountScreen(
                         fontFamily = FontFamily.Monospace,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White,
+                        color = TextPrimary,
                         textAlign = TextAlign.Center
                     ),
                     placeholder = {
@@ -321,7 +321,7 @@ fun AccountScreen(
                     singleLine = true,
                     colors = TextFieldDefaults.outlinedTextFieldColors(
                         focusedBorderColor = NeonCyan,
-                        unfocusedBorderColor = Color.White.copy(alpha = 0.1f)
+                        unfocusedBorderColor = TextPrimary.copy(alpha = 0.1f)
                     )
                 )
 
@@ -338,7 +338,7 @@ fun AccountScreen(
                     Text(
                         text = if (syncStatus.first == "loading") "LINKING..." else "LINK DEVICE VECTOR",
                         fontWeight = FontWeight.Bold,
-                        color = Color.Black
+                        color = Color.White
                     )
                 }
 
@@ -350,7 +350,7 @@ fun AccountScreen(
                                 when (syncStatus.first) {
                                     "success" -> NeonEmerald.copy(alpha = 0.1f)
                                     "error" -> NeonRose.copy(alpha = 0.1f)
-                                    else -> Color.White.copy(alpha = 0.02f)
+                                    else -> TextPrimary.copy(alpha = 0.02f)
                                 },
                                 RoundedCornerShape(8.dp)
                             )
@@ -359,7 +359,7 @@ fun AccountScreen(
                                 when (syncStatus.first) {
                                     "success" -> NeonEmerald.copy(alpha = 0.3f)
                                     "error" -> NeonRose.copy(alpha = 0.3f)
-                                    else -> Color.White.copy(alpha = 0.1f)
+                                    else -> TextPrimary.copy(alpha = 0.1f)
                                 },
                                 RoundedCornerShape(8.dp)
                             )

@@ -1,5 +1,33 @@
 import { useState, useEffect, useRef } from 'react';
+import '@fontsource-variable/fredoka';
 import './App.css';
+
+const examples = [
+  ["print(\"Level up!\")","std::cout << \"Level up!\";","Level up!"],
+  ["stars = 3\nprint(stars)","int stars = 3;\nstd::cout << stars;","3"],
+  ["a, b = 1, 2\na, b = b, a\nprint(a)","int a = 1, b = 2;\nint temp = a;\na = b;\nb = temp;\nstd::cout << a;","2"],
+  ["if 5 > 3:\n    print(\"Win!\")","if (5 > 3) {\n    std::cout << \"Win!\";\n}","Win!"],
+  ["for i in range(3):\n    print(i)","for (int i = 0; i < 3; i++) {\n    std::cout << i << \"\\n\";\n}","0\n1\n2"],
+  ["loot = [2, 5, 8]\nprint(loot[0])","int loot[] = {2, 5, 8};\nstd::cout << loot[0];","2"],
+  ["coins = [2, 3]\nprint(sum(coins))","int coins[] = {2, 3};\nstd::cout << coins[0] + coins[1];","5"],
+  ["print(\"Star\" + \"ship\")","std::string name = \"Star\";\nstd::cout << name + \"ship\";","Starship"],
+  ["if 3 > 1 and 4 > 2:\n    print(\"Go!\")","if (3 > 1 && 4 > 2) {\n    std::cout << \"Go!\";\n}","Go!"],
+  ["def boost(n):\n    return n * 2\nprint(boost(5))","#include <iostream>\nint boost(int n) {\n    return n * 2;\n}\nint main() {\n    std::cout << boost(5);\n}","10"]
+];
+
+function Example({ level, language }) {
+  const [revealed, reveal] = useState(false);
+  const [python, cpp, output] = examples[(level - 1) % examples.length];
+  return <div className="example">
+    <div><span>{language === 'cpp' ? 'C++ snippet' : 'example.py'}</span>
+      <button aria-expanded={revealed} onClick={() => reveal(!revealed)}>
+        {revealed ? 'Hide output' : 'Show output'}
+      </button>
+    </div>
+    <pre>{language === 'cpp' ? cpp : python}</pre>
+    {revealed && <pre className="output">{output}</pre>}
+  </div>;
+}
 
 const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:5000/api';
 
@@ -632,7 +660,7 @@ function App() {
   };
 
   const renderCalendar = () => {
-    if (!user) return <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', color: 'white', background: '#030712', textAlign: 'center', padding: 24 }}><div><p>{startupError || 'Connecting to Synapse...'}</p><button className="btn-neon btn-cyan" onClick={() => window.location.reload()}>RETRY</button></div></div>;
+    if (!user) return <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', color: 'var(--text-primary)', background: 'var(--bg-darker)', textAlign: 'center', padding: 24 }}><div><p>{startupError || 'Connecting to Synapse...'}</p><button className="btn-neon btn-cyan" onClick={() => window.location.reload()}>RETRY</button></div></div>;
     
     const dates = [];
     const today = new Date();
@@ -732,8 +760,7 @@ function App() {
               <div className="home">
                 <div className="heading-row">
                   <div>
-                    <h2>Coding <em>Arena</em></h2>
-                    <p>Solve coding challenges, build your skills, and level up.<i /></p>
+                    <h2>Coding <em>Quest</em></h2>
                   </div>
                   <div className="language-selector-container">
                     {['python', 'cpp'].map(lang => (
@@ -750,12 +777,13 @@ function App() {
                     <h2>{challenge.title.replace(/ \(Level \d+\)$/, '')}</h2>
                     <p>{challenge.description.split('\n\n')[0]}</p>
                     {isCurriculumCompleted ? <strong>✓ Level complete</strong> :
-                      <button className="btn-neon btn-purple" onClick={startChallenge}><span>▶</span> Start challenge</button>}
+                      <button className="btn-neon btn-purple" onClick={startChallenge}><span>▶</span> Play level</button>}
                   </div>
                 </section>
                 <div className="dashboard-grid">
                   <section className="glass-card guide">
-                    <h3><Icon name="book" />Concept Guide</h3>
+                    <h3><Icon name="book" />Quick guide</h3>
+                    <Example key={challenge.id} level={currentLevelIndex} language={activeLang} />
                     <div className="tutorial-text">
                       {challenge.tutorial?.split('\n\n').map((para, i) =>
                         <p key={i}>{para.split(/(`[^`]+`|\*\*.*?\*\*)/g).map((part, j) =>
@@ -765,19 +793,19 @@ function App() {
                     </div>
                   </section>
                   <section className="glass-card progress">
-                    <h3><Icon name="bars" />Progress</h3>
+                    <h3><Icon name="bars" />Level path</h3>
                     <p>{activeLang === 'cpp' ? 'C++' : 'Python'} · {activeCompletedList.length} of 200 levels complete</p>
                     <ol className="trail">
                       {Array.from({length: 5}, (_, i) => {
                         const level = Math.floor((currentLevelIndex - 1) / 5) * 5 + i + 1;
-                        return <li key={level} className={level <= currentLevelIndex ? 'reached' : ''}>
+                        return <li key={level} className={level <= activeCompletedList.length ? 'done' : level === currentLevelIndex ? 'reached' : ''}>
                           <b>{level <= activeCompletedList.length ? '✓' : level}</b>
                           {topics[(level - 1) % 10]}
                         </li>;
                       })}
                     </ol>
                     <div className="metrics">
-                      {[[ 'dashboard', 'Level', currentLevelIndex ], ['check','Completed',activeCompletedList.length], ['score','Score',user.score.toLocaleString()], ['fire','Streak',visibleStreak]].map(([icon,label,value]) =>
+                      {[['score','Score',user.score.toLocaleString()], ['fire','Streak',visibleStreak]].map(([icon,label,value]) =>
                         <div key={label} className={icon === 'fire' && (streakRecovering || streakExpired) ? 'inactive' : ''}>
                           <span><Icon name={icon} />{label}</span><strong>{value}</strong>
                         </div>)}
@@ -1064,7 +1092,7 @@ function App() {
             <div className="arena-header">
               <div className="arena-title-area">
                 <span className={`challenge-badge badge-${playingMiniGame ? 'parsons' : challenge.type}`}>
-                  {playingMiniGame ? 'MINI GAME' : challenge.type.replace('_', ' ')}
+                  {playingMiniGame ? 'MINI GAME' : challenge.type === 'parsons' ? 'Reorder' : challenge.type.replace('_', ' ')}
                 </span>
                 <h2 style={{ fontSize: '22px', margin: 0 }}>
                   {playingMiniGame ? playingMiniGame.title : challenge.title}
@@ -1078,7 +1106,7 @@ function App() {
 
             <div className="arena-layout">
               <div className="glass-card problem-details">
-                <h3 className="small-stat-lbl">MISSION BRIEFING</h3>
+                <h3 className="small-stat-lbl">YOUR GOAL</h3>
                 <div className="problem-desc-md">
                   {playingMiniGame ? playingMiniGame.description : challenge.description}
                 </div>
@@ -1087,7 +1115,7 @@ function App() {
 
               <div className="glass-card workspace-card">
                 <div className="workspace-header">
-                  <span>WORKSPACE CONSOLE</span>
+                  <span>YOUR CODE</span>
                   <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
                     {playingMiniGame ? 'MINI CHALLENGE' : 'DAILY CHALLENGE'}
                   </span>
