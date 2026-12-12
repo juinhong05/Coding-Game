@@ -78,7 +78,7 @@ fun DashboardScreen(
                     textAlign = TextAlign.Center, fontWeight = FontWeight.Bold)
             }
         }
-        Column(Modifier.fillMaxWidth().shadow(5.dp, frame).background(Color(0xFFE1F6FF)).border(1.dp, Outline, frame)) {
+        Column(Modifier.fillMaxWidth().shadow(5.dp, frame).background(Color(0xFFF5EFFF)).border(1.dp, Outline, frame)) {
             Image(painterResource(R.drawable.expedition), null,
                 Modifier.fillMaxWidth().aspectRatio(1.95f), alignment = Alignment.CenterEnd,
                 contentScale = ContentScale.Crop)
